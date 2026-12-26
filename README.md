@@ -1,67 +1,110 @@
-# 📊 SmartView
+# SmartView
 
-**Transform raw spreadsheets into interactive dashboards and actionable insights—right in your browser.**
+**Client-side spreadsheet analytics tool that turns raw CSV and Excel files into instant profiles, cleaned exports, and interactive Plotly charts — directly in the browser.**
 
-
-[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen?style=for-the-badge)](https://smartview-six.vercel.app/)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Plotly](https://img.shields.io/badge/Plotly.js-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)
-
-SmartView is a lightweight, client-side data analysis and visualization tool. Designed to eliminate the friction of exploratory data analysis (EDA), it lets you upload CSV or Excel files, clean messy datasets, ask natural-language questions, and generate interactive charts without writing a single line of code.
+- **Live Demo:** [smartview-six.vercel.app](https://smartview-six.vercel.app/)
+- **Privacy Model:** 100% browser-side processing — uploaded spreadsheets never leave the user's tab.
 
 ---
 
-## ✨ Key Features
+## 1. Project Overview
 
-### 📈 Exploratory Analysis & Visualization
-* **Instant Data Profiling:** Automatically generates summary statistics, column data types, and distribution metrics upon upload.
-* **Interactive Visualizations:** Powered by Plotly.js to create dynamic, zoomable, and responsive charts.
-* **Conversational Q&A:** Query your dataset using the built-in **Ask** interface to uncover trends and quick answers.
+SmartView removes the friction of initial exploratory data analysis (EDA) by giving analysts and students a zero-setup web workspace to inspect, clean, question, and visualize tabular data.
 
-### 🧹 Data Cleaning & Preparation
-* **Anomaly Detection:** Automatically flags missing values (`null`/`NaN`) and duplicate records.
-* **One-Click Cleaning:** Sanitize datasets effortlessly with intuitive data-cleaning controls.
-* **Seamless Export:** Download your processed, analysis-ready dataset directly as a clean `.csv` file.
+## 2. Problem Statement
 
-### 🎨 User Experience
-* **Multi-Format Support:** Seamlessly parses `.csv`, `.xls`, and `.xlsx` files.
-* **Adaptive UI:** Fully responsive layout equipped with built-in **Dark Mode** for comfortable viewing.
+Before writing SQL queries or Python notebooks, analysts repeatedly perform the same first-pass checks: column typing, missing-value counts, duplicate detection, quick group-by aggregations, and basic distribution charts. SmartView automates that workflow in a single HTML file.
 
----
+## 3. Objectives
 
-## 🛠️ Tech Stack
+- Parse `.csv`, `.xls`, and `.xlsx` spreadsheets locally in the browser with no backend required.
+- Automatically detect column types (`number`, `text`, date-like fields), missing cells, and duplicate rows.
+- Provide reversible, one-click data cleaning and clean CSV export.
+- Enable interactive chart exploration and simple natural-language lookups.
 
-| Category | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Core** | HTML5, CSS3, Vanilla JS | Application structure, styling, and client-side logic |
-| **Visualization** | [Plotly.js](https://plotly.com/javascript/) | Interactive, publication-quality charts |
-| **Parsing** | [PapaParse](https://www.papaparse.com/) | High-speed in-browser CSV parsing |
-| **Spreadsheets** | [SheetJS (xlsx)](https://sheetjs.com/) | Reading and processing Excel workbooks |
+## 4. Features
 
----
+| Tab | Implemented Functionality |
+| :--- | :--- |
+| **Dashboard** | Automated multi-chart Plotly.js overview (categorical breakdowns, histograms, correlations, trends when date columns exist) |
+| **Ask** | Client-side **rule-based Q&A** parser (`ask(q)`) that translates common questions (totals, group sums, rankings, trends) into instant answers and charts *(no external LLM/API)* |
+| **Overview** | KPI summary cards (Rows, Columns, Missing cells, Duplicate rows) and column-level profile table with type badges and missingness bars |
+| **Explorer** | Interactive tabular preview of the loaded dataset |
+| **Clean** | Impute missing numeric values with the **median**, fill missing text with the **mode**, restore original data, and download `cleaned.csv` |
 
-## 🚀 Getting Started
+Includes a built-in synthetic `sample_sales` dataset for instant testing without uploading a file.
 
-No installation or backend setup is required—SmartView runs entirely in your browser:
+## 5. Workflow
 
-1. **Launch the App:** Visit the [SmartView Live Demo](https://smartview-six.vercel.app/).
-2. **Import Data:** Drag and drop or upload your `.csv` or `.xlsx` file.
-3. **Explore:** Review automated data profiles, summary stats, and visual trends on the main dashboard.
-4. **Query:** Navigate to the **Ask** section to interrogate your data for specific insights.
-5. **Clean & Export:** Resolve missing values or duplicates, then export your cleaned dataset as a `.csv`.
+```text
+CSV / XLS / XLSX Upload  (or built-in sample_sales)
+        │
+        ▼
+In-Browser Parsing (PapaParse / SheetJS)
+        │
+        ▼
+Type Detection & Data Profiling (Overview KPIs + Missing/Duplicate Counts)
+        │
+        ├──► Cleaning (Median / Mode Imputation, Restore Original) ──► Export cleaned.csv
+        │
+        ├──► Automated Interactive Dashboard (Plotly.js)
+        │
+        └──► Rule-Based "Ask" Query Engine ──► Instant Summary + Chart
+```
 
----
+## 6. Technology Stack
 
-## 📸 Screenshots
+- **UI & Logic:** Semantic HTML5, CSS3, Vanilla JavaScript (single-file zero-build architecture)
+- **Visualizations:** [Plotly.js 2.27.0](https://plotly.com/javascript/) (CDN)
+- **CSV Parsing:** [PapaParse 5.4.1](https://www.papaparse.com/) (CDN)
+- **Excel Parsing:** [SheetJS (`xlsx` 0.18.5)](https://sheetjs.com/) (CDN)
+- **Typography:** Google Fonts (`Bricolage Grotesque`, `IBM Plex Sans`)
+- **Hosting:** Vercel
 
-> *Coming soon — UI previews of the interactive dashboard, data cleaning tools, and dark mode.*
+## 7. Dataset Description
 
----
+SmartView accepts any user-provided CSV or Excel workbook (reads the first sheet for Excel files). The optional **"Try the sample sales data"** button generates an in-browser seeded synthetic sales dataset (`sample_sales`) strictly for demonstration.
 
-## 👨‍💻 Author
+## 8. Limitations & Honesty Note
 
-Built as an open-source data analytics project to make spreadsheet exploration fast, intuitive, and accessible to everyone.
+- The **Ask** tab uses deterministic JavaScript keyword/column matching rather than a generative AI/LLM model.
+- Large workbooks (>50k rows) depend on browser tab memory because processing is fully client-side.
 
-* **Live Application:** [smartview-six.vercel.app](https://smartview-six.vercel.app/)
+## 9. Installation & Execution
+
+No build step or package manager required:
+
+```bash
+git clone https://github.com/Rajvardhan-21/SmartView.git
+cd SmartView
+# Open index.html in any modern browser, or visit https://smartview-six.vercel.app/
+```
+
+*(Note: Requires internet access to load Plotly.js, PapaParse, SheetJS, and Google Fonts from CDN.)*
+
+## 10. Project Structure
+
+```text
+SmartView/
+├── index.html   # Complete client-side application (renamed from "Ask My Data (1).html")
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+## 11. Screenshots
+
+*Genuine UI screenshots pending capture from the live Vercel deployment.*
+
+## 12. Future Improvements
+
+- Duplicate-row removal toggle and outlier detection (IQR / Z-score) inside the Clean tab.
+- Multi-sheet Excel selector.
+- Exportable EDA summary report (HTML/PDF).
+- Optional modular JS separation (`src/`) with Vitest unit tests.
+
+## 13. Author & License
+
+**Rajvardhan Yadav** · B.Sc. Data Science Student, VSIT Mumbai  
+[GitHub](https://github.com/Rajvardhan-21) · [LinkedIn](https://www.linkedin.com/in/rajvardhan-yadav-496926370/) · [Portfolio](https://rajvardhan-phi.vercel.app/)  
+Licensed under the [MIT License](./LICENSE).
